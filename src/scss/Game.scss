@@ -1048,8 +1048,15 @@ $log-types: "new-round", "dice-rolled", "cards-revealed", "last-chance", "crash"
         //More's forward icon looks as tall as the bank icon
         .stop-or-more-icon.fa-forward{ font-size: $log-bank-icon-size * $forward-icon-to-bank-icon-scale; }
         .stop-or-more-stars{ font-size: 1.2em;
-            .stop-or-more-amount{ color: #424242; }
-            .stop-or-more-star{ color: #f9a11a; }
+            .stop-or-more-amount{ color: #111; }
+            //a gold star with a warm dark amber outline all around it (8 directions, so no thin spots on the points) and a
+            //soft drop shadow, readable on the log background's light grey as well as its teal end
+            $stop-or-more-star-outline: #7a5200;
+            .stop-or-more-star{ color: #ffbf1f; font-size: 1.3em;
+                text-shadow: 1px 0 $stop-or-more-star-outline, -1px 0 $stop-or-more-star-outline, 0 1px $stop-or-more-star-outline, 0 -1px $stop-or-more-star-outline,
+                    1px 1px $stop-or-more-star-outline, -1px -1px $stop-or-more-star-outline, 1px -1px $stop-or-more-star-outline, -1px 1px $stop-or-more-star-outline,
+                    0 1px 3px rgba(0, 0, 0, 0.45);
+            }
         }
         .fa-forward{ color: var(--palette-bga-primary, #0b72b5); } //the "Keep Going" button's blue: the top of BGA's .bgabutton_blue gradient (dark mode included)
         .fa-bomb{ color: #800000; } //the crash row's bomb color

@@ -2220,10 +2220,12 @@ body .start-token.flying-start-token {
   font-size: 1.2em;
 }
 .log .stop-or-more-row .stop-or-more-stars .stop-or-more-amount, .gamelogreview .stop-or-more-row .stop-or-more-stars .stop-or-more-amount {
-  color: #424242;
+  color: #111;
 }
 .log .stop-or-more-row .stop-or-more-stars .stop-or-more-star, .gamelogreview .stop-or-more-row .stop-or-more-stars .stop-or-more-star {
-  color: #f9a11a;
+  color: #ffbf1f;
+  font-size: 1.3em;
+  text-shadow: 1px 0 #7a5200, -1px 0 #7a5200, 0 1px #7a5200, 0 -1px #7a5200, 1px 1px #7a5200, -1px -1px #7a5200, 1px -1px #7a5200, -1px 1px #7a5200, 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 .log .stop-or-more-row .fa-forward, .gamelogreview .stop-or-more-row .fa-forward {
   color: var(--palette-bga-primary, #0b72b5);
