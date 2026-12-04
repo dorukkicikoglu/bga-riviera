@@ -165,7 +165,7 @@ class RIVPowerManager{
             }
 
             if(empty($this->getSwapTargetsPOWER10($playerID)) && $this->game->tableManager->getDrawableCountPOWER10() === 0){
-                $this->skipPower($playerID, 10);
+                $this->skipPower($playerID, 10, 'emptyDiscard'); //the row says why, or it reads as a choice
                 continue;
             }
 
@@ -273,19 +273,26 @@ class RIVPowerManager{
 
     /**
      * The owner chose not to use the power (or, for card 10, can't: fewer than 2 cards in hand or nothing to draw): one
-     * public log row, "name [ban] [card]", with no reason.
+     * public log row, "name [ban] [card]". $reason is only given for a card 10 with no target and nothing to draw
+     * ('emptyDiscard'): the row then ends with "discard pile empty", so it doesn't read as a choice. Every other skip
+     * sends no reason.
      */
-    function skipPower(int $playerID, int $cardValue): void{
+    function skipPower(int $playerID, int $cardValue, ?string $reason = null): void{
         $this->clearPendingPower($playerID, $cardValue);
 
         $powerSkippedLogStr = $this->game->getPlayerNameById($playerID).' does not use their '.$cardValue;
-        $this->game->bga->notify->all('powerSkipped', '${POWER_SKIPPED_LOG_STR}', [
+        $notifArgs = [
             'preserve' => ['player_id', 'value', 'card'],
             'player_id' => $playerID,
             'value' => $cardValue,
             'card' => $this->game->tableManager->getLastPlayedCard($playerID),
             'POWER_SKIPPED_LOG_STR' => $powerSkippedLogStr,
-        ]);
+        ];
+        if($reason !== null){
+            $notifArgs['reason'] = $reason;
+            $notifArgs['preserve'][] = 'reason';
+        }
+        $this->game->bga->notify->all('powerSkipped', '${POWER_SKIPPED_LOG_STR}', $notifArgs);
 
         if($cardValue === 11) //the golden die this owner may have added goes, unless another card 11 owner may still add it
             $this->notifyDiceUpdated();

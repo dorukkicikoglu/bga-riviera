@@ -2261,6 +2261,13 @@ body .start-token.flying-start-token {
   margin: 0 1px;
   color: #757575;
 }
+.log .power-skipped-reason, .gamelogreview .power-skipped-reason {
+  font-size: 0.8em;
+  color: rgba(0, 0, 0, 0.45);
+  font-style: italic;
+  margin-left: 4px;
+  white-space: nowrap;
+}
 .log.cards-swapped-power10-log, .log.cards-redrawn-power10-log, .gamelogreview.cards-swapped-power10-log, .gamelogreview.cards-redrawn-power10-log {
   --log-card-icon-size: 24px;
 }

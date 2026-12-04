@@ -478,7 +478,7 @@ Rows:
 - [ ] Card 9: the row reads "name [9]: [old die] → [new die]", the 9 the circular card icon in its color (hover: card 9's power tooltip), the dice in their color, no "turn" or "to".
 - [ ] Card 9 undo still removes that row (live and after F5).
 - [ ] Skip a card 9, 10 or 11: the row reads "name [ban] [card]", no "does not use": a grey ban sign 70% as tall as the card icon and centred on it, then the circular card icon with nothing on it, evenly spaced and centred on one line. Hovering the card still shows its power tooltip. Same after F5 and in a replay.
-- [ ] Card 10 skipped on its own (`debug_setDrawPile(0, 0)`, or fewer than 2 cards in hand): the row shows no reason after the card.
+- [ ] Card 10 skipped on its own: with fewer than 2 cards in hand, the row shows no reason after the card; with no target and nothing to draw (`debug_POWER10(true)`, then `debug_setDrawPile(0, 0)`, since giving the 10 may swap a card into a pile, then play the 10), the row ends with a small grey italic "discard pile empty". Same after F5 and in a replay.
 
 
 Stop/More row with banking (no separate banking row any more):

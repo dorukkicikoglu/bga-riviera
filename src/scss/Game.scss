@@ -1073,6 +1073,8 @@ $log-types: "new-round", "dice-rolled", "cards-revealed", "last-chance", "crash"
     //"name [ban] [card]": a grey ban sign (fa-ban) 70% as tall as the card icon, before it, centred on it by the row's flex.
     //Its 1px side margins match the card icon's, so the gaps from the name to the ban and from the ban to the card are equal
     .power-skipped-ban{ font-size: calc(var(--log-card-icon-size) * 0.6); line-height: 1; margin: 0 1px; color: #757575; }
+    //card 10 skipped with nothing to draw: a short reason after the card (the row wraps, so a long translation drops to a new line)
+    .power-skipped-reason{ font-size: 0.8em; color: rgba(0, 0, 0, 0.45); font-style: italic; margin-left: 4px; white-space: nowrap; }
     //card 10, a pair of one-line rows: swap ("owner [cards] ⇄ [cards] target") and redraw ("owner [discarded] ⇄ [drawn]"),
     //with smaller card icons than the other logs and the card backs other players see as tall as those icons. A grid: the
     //icons and ⇄ keep their size, each name column is minmax(0, max-content), so names show whole when they fit, and when the

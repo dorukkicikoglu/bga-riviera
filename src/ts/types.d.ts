@@ -238,6 +238,7 @@ interface PowerSkippedArgs {
     player_id: number;
     value: number;
     card: RivieraCard | null;
+    reason?: 'emptyDiscard'; //card 10 only, skipped with no target and nothing to draw
 }
 
 interface CardsRevealedArgs {

@@ -2927,14 +2927,16 @@ class LogMutationObserver {
         return this.addLogClassTag(logHTML, 'cards-redrawn-power10-log');
     }
     //icons only: "name [ban] [card]", the card as the circular card icon (the server's POWER_SKIPPED_LOG_STR is the plain-text
-    //fallback). No reason is shown, even for a card 10 skipped on its own (old rows may still carry a `reason` arg: ignored)
-    createLogPowerSkipped(player_id, value, card) {
+    //fallback). Only a card 10 skipped with no target and nothing to draw (reason 'emptyDiscard') ends with a short reason, so
+    //it doesn't read as a choice; any other reason (old rows' 'nothing_to_draw' / 'not_enough_cards') is ignored
+    createLogPowerSkipped(player_id, value, card, reason) {
         const cardHTML = card ? this.getCardIconsHTML([card]) : `<b>${value}</b>`;
+        const reasonHTML = reason === 'emptyDiscard' ? `<span class="power-skipped-reason">${_('discard pile empty')}</span>` : '';
         let logHTML = `
             <div class="power-skipped-row">
                 ${this.game.divColoredPlayer(player_id, { class: 'playername' })}
                 <i class="fa6 fa-ban power-skipped-ban" aria-hidden="true"></i>
-                ${cardHTML}
+                ${cardHTML}${reasonHTML}
             </div>` + ' &nbsp;';
         return this.addLogClassTag(logHTML, 'power-skipped-log');
     }
@@ -4350,7 +4352,7 @@ class Game {
                         else if (key == 'CARDS_REDRAWN_POWER10_LOG_STR')
                             log = this.logMutationObserver.createLogCardsRedrawnPOWER10(args['player_id'], args['_private']?.['discarded'] ?? null, args['_private']?.['drawn'] ?? null, args['count']).log_html;
                         else if (key == 'POWER_SKIPPED_LOG_STR')
-                            log = this.logMutationObserver.createLogPowerSkipped(args['player_id'], args['value'], args['card'] ?? null).log_html;
+                            log = this.logMutationObserver.createLogPowerSkipped(args['player_id'], args['value'], args['card'] ?? null, args['reason']).log_html;
                         else if (key == 'GAME_END_LOG_STR')
                             log = this.logMutationObserver.createLogGameEnd(args['winner_ids'], args['winning_score'], args['grand_slam_stars'] ?? null).log_html;
                     }
