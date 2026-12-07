@@ -965,9 +965,11 @@ class ModifyDie {
         const selectedDie = selectedChoice ? this.modifiableDice.find(die => die.color === selectedChoice.color) : null;
         if (selectedChoice && selectedDie) {
             const newValue = DiceHandler.turnDieValue(selectedDie.value, selectedChoice.delta);
-            this.bga.statusBar.setTitle(_('Turn ${die} ${oldValue} → ${newValue}?')
+            //the arrow goes in through ${arrow}, in its own span, so the CSS can raise it to the digits' middle
+            this.bga.statusBar.setTitle(_('Turn ${die} ${oldValue} ${arrow} ${newValue}?')
                 .replace('${die}', this.getDieIconHTML(selectedDie.color))
                 .replace('${oldValue}', selectedDie.value.toString())
+                .replace('${arrow}', '<span class="status-value-arrow">→</span>')
                 .replace('${newValue}', newValue.toString()));
             this.bga.statusBar.addActionButton(_('Confirm'), () => this.modifyDie(selectedChoice.color, selectedChoice.delta), { id: 'confirm-die-button' });
         }

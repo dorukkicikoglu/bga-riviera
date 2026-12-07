@@ -519,6 +519,11 @@ $power9-lock-badge-center-y: 4%;
 body .a-die.rolling-die{ position: fixed; left: 0px; top: 0px; margin: 0px; z-index: 5; pointer-events: none; transform: none; transform-origin: 50% 50%; will-change: translate, rotate; }
 //the die in the card-9 confirm title: "Turn [die] 4 → 5?"
 .status-die-icon{ display: inline-block; vertical-align: middle; --die-size: 24px; margin: 0px 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 1px 1px 2px #000000; }
+//its "→": BGA's Roboto has no arrow, so it comes from the next font in BGA's stack (Roboto, Arial, sans-serif), Arial,
+//whose arrow is centred 0.252em above the baseline (regular and bold) while Roboto's digits are centred at 0.351em
+//(measured from the font files). Raised by the difference, with its own glyph, font and size untouched. A transform
+//moves no layout. vertical-align: middle would drop it further (x-height / 2)
+.status-value-arrow{ display: inline-block; transform: translateY(-0.1em); }
 //end dice
 
 .my-hand-title, .played-column-title{ position: absolute; top: 0px; left: 18px; transform: translateY(-50%); font-family: "Roboto", sans-serif; font-size: 18px; white-space: nowrap; @include text-shade(#f0f0f0, 2px); @include non-selectable(); }
