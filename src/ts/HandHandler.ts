@@ -437,8 +437,8 @@ export class HandHandler{
 
     public getHandCardIDs(): number[]{ return this.handData.map(cardData => cardData.card_id); }
 
-    //the card leaves the hand at once while a copy of it slides into the played column
-    public async animateCardToColumn(cardData: PlayedCard, column: PlayedColumnHandler): Promise<void>{
+    //the card leaves the hand at once, its copy taking its place, and the copy slides into the played column after delayMs
+    public async animateCardToColumn(cardData: PlayedCard, column: PlayedColumnHandler, delayMs: number = 0): Promise<void>{
         this.handData = this.handData.filter(handCard => handCard.card_id !== cardData.card_id);
 
         const handCard = this.getCardDiv(cardData.card_id);
@@ -447,7 +447,7 @@ export class HandHandler{
             return;
         }
 
-        const slidePromise = column.animateCardIn(cardData, handCard); //places the sliding copy on handCard before its first await,
+        const slidePromise = column.animateCardIn(cardData, handCard, false, delayMs); //places the sliding copy on handCard before its first await,
         handCard.remove();                                              //so the hand card can go right away
         this.recomputeCardSpacing();
         await slidePromise;

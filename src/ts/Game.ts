@@ -45,6 +45,7 @@ export class Game {
     public static readonly CARD_SLIDE_DURATION = 600; //ms of a card moving between two places in sight: the reveal into a column, a card 10 swap (and its card backs between two boards)
     public static readonly CARD_SLIDE_EASING = 'ease-in-out';
     public static readonly CHAIN_CARD_STAGGER = 150; //ms between two cards of a card-1 chain leaving for the column
+    public static readonly REVEAL_CARD_STAGGER = 120; //ms between the slide starts of two players' revealed cards, rightmost column first (every card shows at its start first)
     public static readonly SWAP_FADE_OUT_DURATION = 300; //ms a card I give in a card 10 swap takes to fade out on the other player's avatar
     public static readonly BOARD_CARD_SCALE = 0.75; //share of its full size a card has at the player board end of a slide (the boards sit at the top of the screen on mobile, where a full card went off-screen)
     public static readonly BOARD_STACK_OFFSET = 10; //px right and down, before BOARD_CARD_SCALE, each card lands from the one before when several fly onto the same board spot at once (a card 10 swap)
@@ -413,6 +414,7 @@ export class Game {
         const transformOnto = this.getSlidingCloneTransform(slidingClone);
 
         slidingClone.style.transform = transformOnto(fromRect);
+        slidingClone.getBoundingClientRect(); //commits the start place now, so the transition (and its delay) runs from it
 
         await this.bga.gameui.wait(20); //let the clone's start position paint before the transition kicks in
 
@@ -770,9 +772,19 @@ export class Game {
         this.playCard.onChoiceReverted(args);
     }
 
-    //every revealed card slides at once: mine from my hand, the others from their player board's hand count
+    //[BGA] two phases, so the cards don't cross in flight. Phase 1: every revealed card's copy appears at once at its start
+    //(mine on my hand card, the others' on their player board's hand count). Phase 2: the copies slide into their columns one
+    //player after another, REVEAL_CARD_STAGGER apart, the column furthest right on screen first. Only the slides' start is
+    //staggered (the copies' transition delay), never their appearance. The notification waits for the last card to land.
+    //No stagger in a replay or with animations off
     public async notif_cardsRevealed(args: CardsRevealedArgs) {
-        await Promise.all(args.reveals.map(reveal => this.animateReveal(reveal)));
+        const staggerMs = this.isReplay() || !this.bga.gameui.bgaAnimationsActive() ? 0 : Game.REVEAL_CARD_STAGGER;
+        const orderedReveals = this.getRevealsRightToLeft(args.reveals);
+
+        //TEMP: checking the order and delays at runtime, remove before release
+        orderedReveals.forEach((entry, index) => console.log('[reveal]', { playerID: entry.reveal.player_id, columnLeft: Math.round(entry.columnLeft), orderIndex: index, delayMs: index * staggerMs }));
+
+        await Promise.all(orderedReveals.map((entry, index) => this.animateReveal(entry.reveal, index * staggerMs)));
 
         for(let player_id in args.hand_counts)
             this.players[player_id]?.setHandCount(args.hand_counts[player_id]);
@@ -780,7 +792,19 @@ export class Game {
         this.tooltipHandler.addTooltipsToCards();
     }
 
-    private async animateReveal(reveal: CardReveal): Promise<void> {
+    //the reveals that slide a card (a Last Chance doesn't), ordered by their column's place on screen, measured before any card
+    //moves: rightmost first, and for columns wrapped onto several rows at the same left edge, the upper one first
+    private getRevealsRightToLeft(reveals: CardReveal[]): { reveal: CardReveal, columnLeft: number }[] {
+        return reveals
+            .filter(reveal => reveal.choice !== 'last_chance' && !!this.players[reveal.player_id])
+            .map(reveal => ({ reveal: reveal, rect: this.players[reveal.player_id].getPlayedColumn().getColumnContainer().getBoundingClientRect() }))
+            .sort((a, b) => (b.rect.left - a.rect.left) || (a.rect.top - b.rect.top))
+            .map(entry => ({ reveal: entry.reveal, columnLeft: entry.rect.left }));
+    }
+
+    //every card of the reveal (a card-1 chain included) gets its copy at its start at once, synchronously; slideDelayMs only
+    //holds its slide. A chain's cards follow the first one into the column, CHAIN_CARD_STAGGER apart
+    private async animateReveal(reveal: CardReveal, slideDelayMs: number = 0): Promise<void> {
         const player = this.players[reveal.player_id];
         if(!player)
             return;
@@ -788,17 +812,13 @@ export class Game {
         if(reveal.choice === 'last_chance') //the card stays on the board until lastChanceAnimation, after the Last Chance log rows
             return;
 
-        //a card-1 chain follows its first card into the column, slightly behind it
         const revealedCards = [reveal.card, ...(reveal.extra_cards_POWER1 ?? [])];
-        const slides: Promise<void>[] = [];
-        for(let i = 0; i < revealedCards.length; i++){
-            if(i > 0)
-                await this.bga.gameui.wait(Game.CHAIN_CARD_STAGGER);
-
+        const slides = revealedCards.map((card, i) => {
+            const delayMs = slideDelayMs + i * Game.CHAIN_CARD_STAGGER;
             if(reveal.player_id === this.myPlayerID && this.handHandler)
-                slides.push(this.handHandler.animateCardToColumn(revealedCards[i], player.getPlayedColumn()));
-            else slides.push(player.getPlayedColumn().animateCardIn(revealedCards[i], player.getHandCountElement(), true));
-        }
+                return this.handHandler.animateCardToColumn(card, player.getPlayedColumn(), delayMs);
+            return player.getPlayedColumn().animateCardIn(card, player.getHandCountElement(), true, delayMs);
+        });
         await Promise.all(slides);
     }
 
