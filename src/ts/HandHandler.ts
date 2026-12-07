@@ -9,7 +9,7 @@
  *
  * HandHandler.ts
  */
-import { Game } from "./Game";
+import { Game, PreparedSlide } from "./Game";
 import { PlayedColumnHandler } from "./PlayedColumnHandler";
 import { POWER_CARD_VALUES } from "./TooltipHandler";
 
@@ -437,20 +437,21 @@ export class HandHandler{
 
     public getHandCardIDs(): number[]{ return this.handData.map(cardData => cardData.card_id); }
 
-    //the card leaves the hand at once, its copy taking its place, and the copy slides into the played column after delayMs
-    public async animateCardToColumn(cardData: PlayedCard, column: PlayedColumnHandler, delayMs: number = 0): Promise<void>{
+    //a revealed card of mine leaves the hand at once, its copy taking its place (PlayedColumnHandler.prepareCardIn), for the
+    //reveal to slide into the column. Null when the card isn't in my hand: it goes straight into the column
+    public prepareCardToColumn(cardData: PlayedCard, column: PlayedColumnHandler): PreparedSlide | null{
         this.handData = this.handData.filter(handCard => handCard.card_id !== cardData.card_id);
 
         const handCard = this.getCardDiv(cardData.card_id);
         if(!handCard){
             column.addCard(cardData);
-            return;
+            return null;
         }
 
-        const slidePromise = column.animateCardIn(cardData, handCard, false, delayMs); //places the sliding copy on handCard before its first await,
-        handCard.remove();                                              //so the hand card can go right away
+        const prepared = column.prepareCardIn(cardData, handCard); //places the copy on handCard, so the hand card can go right away
+        handCard.remove();
         this.recomputeCardSpacing();
-        await slidePromise;
+        return prepared;
     }
 
     //a crash or a new round (with every column, in newRound) discards the whole hand: it sweeps off-screen up-left

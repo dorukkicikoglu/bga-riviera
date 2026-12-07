@@ -9,7 +9,7 @@
  *
  * PlayedColumnHandler.ts
  */
-import { Game } from "./Game";
+import { Game, PreparedSlide } from "./Game";
 import { PlayerHandler } from "./PlayerHandler";
 
 export class PlayedColumnHandler{
@@ -111,18 +111,17 @@ export class PlayedColumnHandler{
         this.owner.updateScoreDisplays();
     }
 
-    //a revealed card slides in from fromElement: my hand card, at its full size the whole way, or (fromBoard) another player's
-    //hand count on their board, starting at Game.BOARD_CARD_SCALE centered on its top mini card back and growing to full size.
-    //The sliding copy is placed on fromElement before the first await, so the caller can remove fromElement right after calling this.
-    //It waits there delayMs before it slides (the reveal's right-to-left stagger)
-    public async animateCardIn(cardData: PlayedCard, fromElement: HTMLDivElement, fromBoard: boolean = false, delayMs: number = 0): Promise<void>{
+    //a revealed card's phase 1 (Game.notif_cardsRevealed): the card goes hidden at the bottom of the column and its copy shows
+    //on fromElement, my hand card at its full size, or (fromBoard) another player's hand count on their board, at
+    //Game.BOARD_CARD_SCALE centered on its top mini card back (growing to full size on the way). Synchronous, so the caller
+    //can remove fromElement right after. The caller runs the slide, lands it and updates the score displays
+    public prepareCardIn(cardData: PlayedCard, fromElement: HTMLDivElement, fromBoard: boolean = false): PreparedSlide{
         this.playedCardsData.push(cardData);
 
         let aCard = this.game.createCardDiv(cardData);
         aCard.setAttribute('data-location-in-column', cardData.location_in_column.toString());
 
-        await this.game.animateSlide(aCard, fromElement, this.cardsColumn, Game.CARD_SLIDE_DURATION, fromBoard ? { boardEnd: true, delayMs: delayMs } : { keepSize: true, delayMs: delayMs });
-        this.owner.updateScoreDisplays();
+        return this.game.prepareSlide(aCard, fromElement, this.cardsColumn, fromBoard ? { boardEnd: true } : { keepSize: true });
     }
 
     //a new round empties the column: its cards sweep off-screen up-left, the bottom (fully shown) card first, like
